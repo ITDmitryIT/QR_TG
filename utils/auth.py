@@ -7,7 +7,9 @@ from config import Config
 
 def is_user_allowed(update: Update) -> bool:
     """
-    Проверяет, разрешен ли доступ пользователю
+    Проверяет, разрешен ли доступ пользователю.
+    
+    Ограничение по user_id ОТКЛЮЧЕНО — доступ разрешён всем пользователям.
     
     Args:
         update: Объект Update из Telegram
@@ -15,11 +17,9 @@ def is_user_allowed(update: Update) -> bool:
     Returns:
         True если пользователь имеет доступ, False иначе
     """
-    if not update.effective_user:
-        return False
-    
-    user_id = update.effective_user.id
-    return user_id in Config.ALLOWED_USER_IDS
+    # Если когда‑нибудь нужно вернуть ограничение, можно снова
+    # использовать Config.ALLOWED_USER_IDS. Сейчас доступ открыт для всех.
+    return True
 
 
 async def check_access(update: Update) -> bool:
@@ -32,14 +32,7 @@ async def check_access(update: Update) -> bool:
     Returns:
         True если доступ разрешен, False иначе
     """
-    if not is_user_allowed(update):
-        user_id = update.effective_user.id if update.effective_user else "неизвестен"
-        await update.message.reply_text(
-            f"❌ Доступ запрещен.\n\n"
-            f"Ваш user_id: {user_id}\n"
-            f"Обратитесь к администратору для получения доступа."
-        )
-        return False
+    # Так как ограничение по user_id отключено, просто всегда разрешаем доступ
     return True
 
 

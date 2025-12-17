@@ -36,7 +36,11 @@ class Config:
     
     @classmethod
     def load_allowed_users(cls) -> None:
-        """Загружает список разрешенных user_id из переменных окружения"""
+        """Загружает список разрешенных user_id из переменных окружения.
+        
+        Если переменная ALLOWED_USER_IDS не задана или пуста,
+        ограничения по user_id НЕ используются (доступ открыт для всех).
+        """
         allowed_users_str = os.getenv('ALLOWED_USER_IDS', '')
         if allowed_users_str:
             try:
@@ -58,12 +62,6 @@ class Config:
             )
         
         cls.load_allowed_users()
-        
-        if not cls.ALLOWED_USER_IDS:
-            raise ValueError(
-                "ALLOWED_USER_IDS не указан в переменных окружения. "
-                "Добавьте ALLOWED_USER_IDS=user_id1,user_id2 в файл .env"
-            )
 
 
 # Инициализируем конфигурацию при импорте
