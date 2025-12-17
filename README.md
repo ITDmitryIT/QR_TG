@@ -64,3 +64,69 @@ QR_TG/
 - `/start` - Начать работу с ботом
 - `/cancel` - Отменить текущую операцию
 
+## Деплой на сервер (Ubuntu 22.04)
+
+### 1. Загрузка проекта на GitHub (делаете на своем ПК, Windows)
+
+1. Создайте новый репозиторий на GitHub (например, `QR_TG`)
+2. В терминале / PowerShell:
+   ```bash
+   cd C:\Users\borodacham\Desktop\QR_TG
+   git remote add origin https://github.com/ВАШ_ЛОГИН/ИМЯ_РЕПОЗИТОРИЯ.git
+   git push -u origin main
+   ```
+
+### 2. Развёртывание на сервере Ubuntu 22.04
+
+Подключитесь к серверу по SSH:
+
+```bash
+ssh user@SERVER_IP
+```
+
+Скачайте и запустите скрипт деплоя (после первого пуша на GitHub):
+
+```bash
+sudo apt update && sudo apt install -y git
+git clone https://github.com/ВАШ_ЛОГИН/ИМЯ_РЕПОЗИТОРИЯ.git
+cd ИМЯ_РЕПОЗИТОРИЯ
+sudo REPO_URL="https://github.com/ВАШ_ЛОГИН/ИМЯ_РЕПОЗИТОРИЯ.git" bash deploy.sh
+```
+
+Скрипт сделает:
+
+- установит `python3`, `python3-venv`, `python3-pip`, `git`
+- создаст папку `/opt/qr_tg_bot` и положит туда проект
+- создаст виртуальное окружение и установит зависимости
+- создаст (или скопирует) `.env` (нужно будет отредактировать)
+- создаст и запустит systemd-сервис `qr_tg_bot.service`
+
+### 3. Настройка `.env` на сервере
+
+```bash
+sudo nano /opt/qr_tg_bot/.env
+```
+
+Пример:
+
+```env
+BOT_TOKEN=ваш_токен_от_BotFather
+ALLOWED_USER_IDS=409340064,426133758
+```
+
+Сохраните файл и перезапустите сервис:
+
+```bash
+sudo systemctl restart qr_tg_bot.service
+```
+
+### 4. Управление ботом на сервере
+
+```bash
+sudo systemctl status qr_tg_bot.service   # статус
+sudo systemctl restart qr_tg_bot.service  # перезапуск
+sudo systemctl stop qr_tg_bot.service     # остановка
+sudo systemctl disable qr_tg_bot.service  # отключить автозапуск
+```
+
+
